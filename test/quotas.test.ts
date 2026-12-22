@@ -5,7 +5,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { RuntimeImplementation, RuntimeQuotas } from '../../application';
 import { createCodexRuntime } from '../src/runtime.ts';
-import { quotasOfAnswer, quotasWithoutAsking } from '../src/quotas.ts';
+import { providerOf, quotasOfAnswer, quotasWithoutAsking } from '../src/quotas.ts';
+import type { SignIn } from '../src/signin.ts';
 import { harness } from './harness.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -60,6 +61,10 @@ test("what Codex says when it cannot read its limits is that account's reason, n
 
 test('a sign-in that tells its quotas by itself is answered without asking Codex', () => {
   assert.deepEqual(quotasWithoutAsking({ state: 'signed_out' }, t), { accounts: [] });
+  assert.deepEqual([
+    { state: 'signed_in', how: 'chatgpt', account: 'ChatGPT Plus' }, { state: 'signed_in', how: 'api_key', account: 'OpenAI API key' }, { state: 'signed_out' }, { state: 'cannot_tell' },
+    { state: 'signed_in', how: 'bedrock', account: 'Amazon Bedrock' }, { state: 'signed_in', how: 'provider', account: 'A model provider of your own' },
+  ].map((signIn) => providerOf(signIn as SignIn)), ['OpenAI', 'OpenAI', 'OpenAI', 'OpenAI', 'Amazon Bedrock', undefined], 'the models name the provider the quotas name, and none where it is the person\'s own');
   assert.deepEqual(quotasWithoutAsking({ state: 'signed_in', how: 'provider', account: 'A model provider of your own' }, t), { accounts: [] });
   assert.deepEqual(quotasWithoutAsking({ state: 'signed_in', how: 'api_key', account: 'OpenAI API key' }, t), { accounts: [{ provider: 'OpenAI', status: 'metered', windows: [], reason: 'Billed per token through the OpenAI API; no quota' }] });
   assert.deepEqual(quotasWithoutAsking({ state: 'signed_in', how: 'bedrock', account: 'Amazon Bedrock' }, t), { accounts: [{ provider: 'Amazon Bedrock', status: 'metered', windows: [], reason: 'Billed by Amazon Bedrock; no quota' }] });

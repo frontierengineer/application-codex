@@ -19,6 +19,14 @@ const one = (account: RuntimeQuotaAccount): RuntimeQuotas => ({ accounts: [accou
 const metered = (provider: string, reason: string): RuntimeQuotas => one({ provider, status: 'metered', windows: [], reason });
 const unavailable = (reason: string, plan?: string): RuntimeQuotas => one({ provider: openai, ...(plan ? { plan } : {}), status: 'unavailable', windows: [], reason });
 
+// Who serves the models as this sign-in reaches them: the word its quotas
+// name the account by. A provider of the person's own has no name here.
+export function providerOf(signIn: SignIn): string | undefined {
+  if (signIn.state !== 'signed_in') return openai;
+  if (signIn.how === 'provider') return undefined;
+  return signIn.how === 'bedrock' ? signIn.account : openai;
+}
+
 // The quotas a sign-in answers by itself, so that Codex is not started to
 // tell them; null where only Codex can tell them.
 export function quotasWithoutAsking(signIn: SignIn, t: Translate): RuntimeQuotas | null {

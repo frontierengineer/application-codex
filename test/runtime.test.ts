@@ -83,6 +83,7 @@ test('a signed-in worker is ready and reports the models Codex lists, grouped by
     ['GPT Sol', ['gpt-6.2-sol']],
     ['GPT', ['gpt-5.5']],
   ], 'a model Codex hides is not offered');
+  assert.deepEqual(probe.models?.map((model) => model.provider), ['OpenAI', 'OpenAI', 'OpenAI'], 'each model names who serves it, as its quotas do');
   const astra = probe.models?.[0]?.versions[0];
   assert.equal(astra?.label, 'GPT-6.3-Astra');
   assert.deepEqual(astra?.settings, [{

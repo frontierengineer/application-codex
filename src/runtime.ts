@@ -16,7 +16,7 @@ import { ask } from './appserver.ts';
 import { isEmptyDefinition, parseAgentDefinition } from './definition.ts';
 import { type InstallOutcome, Installer, npmInstall } from './installer.ts';
 import { type Command, type Machine, nodeAware, realMachine, which } from './machine.ts';
-import { quotasOfAnswer, quotasWithoutAsking } from './quotas.ts';
+import { providerOf, quotasOfAnswer, quotasWithoutAsking } from './quotas.ts';
 import { launcherScript } from './scripts.ts';
 import { type SignIn, SignIns, runtimeSignIn } from './signin.ts';
 import { SkillsFolders } from './skills.ts';
@@ -152,7 +152,8 @@ export function createCodexRuntime(context: RuntimeContext, machine: Machine = r
       const reason = notSignedIn(signIn);
       const answer: RuntimeProbe = { ready: reason === null, signIn: runtimeSignIn(signIn, cli, t) };
       if (reason !== null) answer.reason = reason;
-      if (models.length > 0) answer.models = models;
+      const provider = providerOf(signIn);
+      if (models.length > 0) answer.models = provider === undefined ? models : models.map((model) => ({ ...model, provider }));
       return answer;
     } catch (error) {
       return failure(t('probe.could_not_run', { reason: error instanceof Error ? error.message : String(error) }), true);

@@ -56,13 +56,16 @@ On every worker, the worker bundle:
   named `gpt-<version>-<family>` are grouped by family, as `GPT Astra`, newest
   first, in the order Codex lists the families; any other model is a group of
   its own. Each version's reasoning efforts, with Codex's own description of
-  each and its usual one as the default, are its one setting.
+  each and its usual one as the default, are its one setting. Each names its
+  provider, OpenAI or Amazon Bedrock, as its quotas do, so Frontier's Models
+  view counts what its turns used to that provider; on a model provider of
+  your own, none is named.
 - **Launches** one agent per session with `spawnAgent`, speaking version 1 of
   the Agent Client Protocol. The session's model and reasoning effort are set
   in the adapter's `CODEX_CONFIG` (`model` and `model_reasoning_effort`), over
   a `CODEX_CONFIG` the worker's environment already holds, whose other members
   stay.
-- **Tells its quotas** when the Usage view asks, which the worker does at most
+- **Tells its quotas** when the Models view asks, which the worker does at most
   once every five minutes. Signed in to a ChatGPT plan, it asks Codex itself,
   `account/rateLimits/read` of `codex app-server`, as Codex's own `/status`
   does: the plan, the share used of each window (the 5-hour session and the
