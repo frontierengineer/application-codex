@@ -1,0 +1,16 @@
+{
+  "id": "github.com/frontierengineer/application-codex",
+  "title": "Codex",
+  "color": "#10a37f",
+  "description": "Runs OpenAI Codex as an agent on your workers, through its Agent Client Protocol adapter. Codex needs a ChatGPT plan or an OpenAI API key, signed in on each worker.",
+  "surface": {
+    "configuration": {}
+  },
+  "worker": {
+    "runtime": {
+      "title": "Codex",
+      "options": [],
+      "permissionModes": { "ask": "read-only", "auto": "agent" }
+    }
+  }
+}
